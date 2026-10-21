@@ -1,7 +1,7 @@
-FROM node:18-slim AS base
+FROM node:24.22.1-slim AS base
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
-RUN corepack enable
+RUN corepack enable && corepack prepare pnpm@8.15.9 --activate
 COPY . /app
 WORKDIR /app
 
@@ -9,7 +9,7 @@ FROM base AS build
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 RUN pnpm run build
 
-FROM node:18-slim
+FROM node:24.22.1-slim
 COPY --from=build /app/dist/ /app/dist/
 WORKDIR /app
 ENTRYPOINT ["node", "./dist/serve.js"]
